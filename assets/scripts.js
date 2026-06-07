@@ -52,8 +52,8 @@ createApp({
     },
     async forceDownload(video) {
       if (video.isDownloading) return;
-      // TODO - tratar titulo do video e remover caracteres nao suportado pelo windows e linux para download: como `:`, `*`, `?`, `<`, `>` e outros
-      const title = video.title.replace(/\//g, "").replace(/\:/g, "").replace(/\*/g, "").replace(/\?/g, "").replace(/\</g, "").replace(/\>/g, "");
+      // Tratar titulo do video e remover caracteres nao suportado pelo windows e linux para download: como `:`, `*`, `?`, `<`, `>` e outros
+      const title = video.title.replace(/[\\/:*?"<>|]/g, "").trim();
 
       try {
         if (navigator.clipboard && window.isSecureContext) {
@@ -79,7 +79,7 @@ createApp({
         const a = document.createElement('a');
         a.style.display = 'none';
         a.href = blobUrl;
-        a.download = `${video.title}.mp4`;
+        a.download = `${title}.mp4`;
         document.body.appendChild(a);
 
         a.click();
@@ -97,7 +97,7 @@ createApp({
         a.style.display = 'none';
         a.href = video.url;
         a.target = "_blank";
-        a.download = `${video.title}.mp4`;
+        a.download = `${title}.mp4`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
