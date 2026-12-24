@@ -1,49 +1,62 @@
 # VideoLink Downloader
 
-Este projeto é uma ferramenta web simples que gera botões de download a partir de uma lista de links de vídeos fornecida em formato de texto. É ideal para extrair e baixar facilmente vídeos de listas onde o nome do vídeo e o link estão intercalados, como por exemplo em anotações ou páginas da web copiadas.
+Aplicação web estática para transformar listas de texto contendo nomes e URLs de vídeos em botões prontos para download.
+
+Demo disponível em: https://gabriersdev.github.io/link-download
 
 ## Como Funciona
 
-A ferramenta possui um campo de texto onde você cola a sua lista de links. Ela processa o texto extraindo o nome do vídeo (texto na linha anterior) e o link, gerando um botão de download para cada vídeo encontrado.
+O usuário cola no campo de entrada um texto com o título de cada vídeo seguido de sua URL (`http://` ou `https://`). Ao clicar em **Gerar Downloads**, a página faz o parsing linha a linha (ignorando linhas em branco) e exibe um card com botão de download para cada item identificado.
+
+Se uma URL não tiver título na linha anterior, ela recebe automaticamente um nome sequencial (`Video 1`, `Video 2`, etc.).
 
 ### Formato de Entrada
-
-O texto colado deve seguir o padrão onde o nome do arquivo aparece antes do link. As linhas em branco entre os itens são ignoradas pelo sistema.
-
-Exemplo de entrada suportada:
 
 ```text
 Trabalhando com Listas e Arrays
 
-https://exemplo.com/videoplayback?expire=1780814932&id=123...
-
+https://example.com/video1.mp4
 
 
 Trabalhando com Set
 
-https://exemplo.com/videoplayback?expire=1780815370&id=456...
+https://example.com/video2.mp4
 ```
-
-Ao processar o texto acima, a ferramenta gerará dois botões. O primeiro fará o download do vídeo com o nome "Trabalhando com Listas e Arrays.mp4" e o segundo com o nome "Trabalhando com Set.mp4".
-
-## Tecnologias Utilizadas
-
--   **HTML5:** Estrutura principal da página.
--   **CSS3:** Estilização base.
--   **JavaScript (ES6+):** Lógica de parsing e geração da lista.
--   **Vue.js (v3):** Framework reativo (via CDN) para gerenciar o estado dos botões e o formulário.
--   **Bootstrap (v5):** Framework CSS para a interface visual e layout responsivo.
--   **AOS (Animate On Scroll):** Animações para exibir o conteúdo de forma mais suave.
 
 ## Funcionalidades
 
--   **Processamento Rápido:** Colou o texto, clicou em gerar e os botões aparecem quase instantaneamente.
--   **Atributo de Download Inteligente:** Os botões gerados contam com a tag `download`, que preenche automaticamente o nome do arquivo a ser salvo com o título extraído do texto.
--   **Exemplo Integrado:** Botão para carregar um modelo de como o texto deve ser estruturado.
--   **Limpeza Fácil:** Botão dedicado para zerar a interface e colar uma nova lista.
+- **Parsing automático de listas:** identifica títulos e URLs HTTP/HTTPS ignorando espaços e linhas vazias.
+- **Sanitização do nome do arquivo:** remove caracteres inválidos para sistemas de arquivos Windows e Linux (`\`, `/`, `:`, `*`, `?`, `"`, `<`, `>`, `|`) e salva o arquivo com extensão `.mp4`.
+- **Download via Fetch/Blob com fallback:** tenta baixar o arquivo via `fetch` para forçar o nome configurado e exibe indicador de progresso; em caso de bloqueio por CORS ou erro de rede, abre o link em nova aba como fallback.
+- **Cópia do título:** copia o nome sanitizado do vídeo para a área de transferência ao iniciar o download (em contextos seguros com suporte à Clipboard API).
+- **Feedback visual:** notificações toast (Bootstrap), marcação visual dos itens já baixados, botão **Carregar Exemplo** e botão **Limpar**.
 
-## Como Executar o Projeto
+## Tecnologias
 
-Como este projeto é puramente Front-End (HTML, CSS e JS) e utiliza bibliotecas através de CDNs, não é necessária a instalação de nenhuma dependência ou servidor (como Node.js).
+- **HTML5** e **CSS3** (`assets/style.css`)
+- **JavaScript (ES6+)** (`assets/scripts.js`)
+- **Vue 3** (via CDN)
+- **Bootstrap 5.3.0** (via CDN)
+- **AOS 2.3.1** (via CDN)
+- **Google Fonts** (`Barlow` e `JetBrains Mono`)
 
-Basta baixar o repositório e abrir o arquivo `index.html` em qualquer navegador moderno.
+## Estrutura do Projeto
+
+```text
+.
+├── index.html          # Interface principal e integração com Vue 3 / Bootstrap / AOS
+├── assets/
+│   ├── scripts.js      # Lógica da aplicação Vue, parser de links e download via Blob
+│   └── style.css       # Estilos customizados e tipografia
+└── package.json        # Manifesto básico sem dependências instaláveis
+```
+
+## Como Executar
+
+O projeto é totalmente front-end e carrega as bibliotecas externas por CDN, não exigindo Node.js nem etapa de build:
+
+1. Clone o repositório:
+   ```bash
+   git clone https://github.com/gabriersdev/link-download.git
+   ```
+2. Abra o arquivo `index.html` diretamente no navegador ou sirva a pasta com um servidor HTTP estático (por exemplo, a extensão Live Server do VS Code).
